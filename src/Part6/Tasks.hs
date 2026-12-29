@@ -34,7 +34,11 @@ instance Matrix Int where
 
 instance Matrix [[Int]] where
   dimensionss [] = (0, 0)
-  dimensionss m@(hd : _) = (length hd, length m)
+  dimensionss m@(hd : tl)
+    | all ((== w) . length) tl = (w, length m)
+    | otherwise = error "Matrix has unequal row lengths"
+    where
+      w = length hd
 
   create w h = replicate h $ replicate w 0
 
@@ -77,7 +81,9 @@ zero w h = create w h
 
 -- Перемножение матриц
 multiplyMatrix :: (Matrix m) => m -> m -> m
-multiplyMatrix ma mb = Prelude.foldl update result positions
+multiplyMatrix ma mb
+  | wma /= hmb = error "First operand's width is not equal to second's height"
+  | otherwise = Prelude.foldl update result positions
   where
     (wma, hma) = dimensionss ma
     (wmb, hmb) = dimensionss mb
@@ -95,7 +101,9 @@ multiplyMatrix ma mb = Prelude.foldl update result positions
 
 -- Определитель матрицы
 determinant :: (Matrix m) => m -> Int
-determinant m = helper 0 [0 .. w - 1]
+determinant m
+  | w /= h = error "Matrix is not square"
+  | otherwise = helper 0 [0 .. w - 1]
   where
     (w, h) = dimensionss m
 
